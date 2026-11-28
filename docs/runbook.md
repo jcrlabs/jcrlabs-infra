@@ -167,3 +167,16 @@ journalctl -u kubelet -f  # en el nodo
 argocd app diff <app-name>  # ver qué cambia
 argocd app sync <app-name>  # aplicar
 ```
+
+## Acceso directo sin Cloudflare (bloqueos de ISP)
+
+Algunos ISP bloquean IPs compartidas de Cloudflare (p. ej. durante partidos de LaLiga).
+El CronJob `cloudflare-ddns` (ns `cert-manager`) mantiene registros A **DNS only**
+apuntando a la IP pública de casa para los hosts de `HOSTS` en
+`k8s/cloudflare-ddns/cronjob.yaml`; tienen prioridad sobre el comodín del tunnel.
+
+- Requisito: router con TCP 443 → `192.168.1.139` (ingress-nginx). El TLS lo sirve
+  cert-manager (Let's Encrypt), no Cloudflare.
+- Comprobar: `kubectl -n cert-manager logs job/<último job cloudflare-ddns>`.
+- Revertir: quitar `applications/cloudflare-ddns.yaml` de `argocd/kustomization.yaml`,
+  borrar la Application y eliminar los registros A en Cloudflare.

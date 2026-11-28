@@ -1,0 +1,76 @@
+# Mantiene registros A "DNS only" (sin proxy de Cloudflare) para los hosts que
+# deben saltarse los bloqueos de IPs de Cloudflare por parte de los ISP.
+# Los registros A tienen prioridad sobre el comodín *.jcrlabs.net (tunnel),
+# así que solo afectan a los hosts listados en HOSTS.
+#
+# Requisito: el router debe reenviar TCP 443 → 192.168.1.139 (ingress-nginx).
+# Revertir: borrar este directorio + su Application y eliminar los registros A
+# de HOSTS en Cloudflare; el tráfico vuelve al tunnel por el comodín.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cloudflare-ddns
+  namespace: cert-manager
+  labels:
+    app.kubernetes.io/name: cloudflare-ddns
+    app.kubernetes.io/managed-by: argocd
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 120
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: cloudflare-ddns
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: ddns
+              image: alpine:3.20
+              env:
+                - name: ZONE
+                  value: jcrlabs.net
+                - name: HOSTS
+                  value: "electroteca.jcrlabs.net invent-back.jcrlabs.net minio.jcrlabs.net"
+                - name: CF_API_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: cloudflare-api-token
+                      key: api-token
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -eu
+                  apk add --no-cache -q curl jq
+                  API=https://api.cloudflare.com/client/v4
+                  AUTH="Authorization: Bearer $CF_API_TOKEN"
+                  IP=$(curl -fsS -m 10 https://api.ipify.org)
+                  echo "$IP" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' || { echo "invalid IP: $IP"; exit 1; }
+                  ZID=$(curl -fsS -H "$AUTH" "$API/zones?name=$ZONE" | jq -r '.result[0].id')
+                  for HOST in $HOSTS; do
+                    REC=$(curl -fsS -H "$AUTH" "$API/zones/$ZID/dns_records?type=A&name=$HOST" | jq -c '.result[0] // empty')
+                    BODY=$(jq -nc --arg n "$HOST" --arg c "$IP" '{type:"A",name:$n,content:$c,ttl:300,proxied:false}')
+                    if [ -z "$REC" ]; then
+                      curl -fsS -X POST -H "$AUTH" -H "Content-Type: application/json" \
+                        "$API/zones/$ZID/dns_records" -d "$BODY" >/dev/null
+                      echo "$HOST: created → $IP"
+                    elif [ "$(echo "$REC" | jq -r '.content')" != "$IP" ] || [ "$(echo "$REC" | jq -r '.proxied')" != "false" ]; then
+                      curl -fsS -X PATCH -H "$AUTH" -H "Content-Type: application/json" \
+                        "$API/zones/$ZID/dns_records/$(echo "$REC" | jq -r '.id')" -d "$BODY" >/dev/null
+                      echo "$HOST: updated → $IP"
+                    else
+                      echo "$HOST: up to date ($IP)"
+                    fi
+                  done
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  cpu: 100m
+                  memory: 64Mi
