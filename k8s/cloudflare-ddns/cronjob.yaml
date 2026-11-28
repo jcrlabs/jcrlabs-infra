@@ -36,7 +36,7 @@ spec:
                 - name: ZONE
                   value: jcrlabs.net
                 - name: HOSTS
-                  value: "electroteca.jcrlabs.net invent-back.jcrlabs.net minio.jcrlabs.net"
+                  value: "electroteca.jcrlabs.net invent-back.jcrlabs.net minio.jcrlabs.net edgarbarber.jcrlabs.net"
                 - name: CF_API_TOKEN
                   valueFrom:
                     secretKeyRef:
