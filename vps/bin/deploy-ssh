@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Comando forzado de la clave de despliegue del CI (authorized_keys: command="...",restrict).
+# Solo acepta "<servicio> <tag>"; cualquier otra cosa se rechaza.
+set -euo pipefail
+read -r svc tag extra <<<"${SSH_ORIGINAL_COMMAND:-}"
+[ -z "${extra:-}" ] || { echo "argumentos no válidos"; exit 2; }
+exec /opt/jcrlabs/bin/deploy.sh "$svc" "$tag"

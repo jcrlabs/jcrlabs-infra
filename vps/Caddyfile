@@ -1,0 +1,55 @@
+{
+	order rate_limit before reverse_proxy
+	# Certificados por DNS-01: se emiten aunque el DNS aún apunte al túnel de casa.
+	acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+}
+
+(common) {
+	encode zstd gzip
+	header -Server
+	# Sin Cloudflare delante: límite global por IP (las rutas de auth tienen su propio límite en el back).
+	rate_limit {
+		zone per_ip {
+			key {remote_host}
+			events 300
+			window 1m
+		}
+	}
+}
+
+# lb_try_duration: durante un reinicio/despliegue espera al contenedor en vez de devolver 502.
+edgarbarber.jcrlabs.net {
+	import common
+	# /api directo al back (no a través del nginx del front) para que lb_try_duration cubra también sus despliegues.
+	handle /api/* {
+		reverse_proxy barber-back:8080 {
+			lb_try_duration 10s
+		}
+	}
+	handle {
+		reverse_proxy barber-front:8080 {
+			lb_try_duration 10s
+		}
+	}
+}
+
+electroteca.jcrlabs.net {
+	import common
+	reverse_proxy inventory-front:80 {
+		lb_try_duration 10s
+	}
+}
+
+invent-back.jcrlabs.net {
+	import common
+	reverse_proxy inventory-back:8080 {
+		lb_try_duration 10s
+	}
+}
+
+minio.jcrlabs.net {
+	import common
+	reverse_proxy minio:9000 {
+		lb_try_duration 10s
+	}
+}

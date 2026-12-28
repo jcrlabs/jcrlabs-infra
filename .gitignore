@@ -1,0 +1,4 @@
+
+# VPS: secretos y tags locales
+vps/secrets/
+vps/.env

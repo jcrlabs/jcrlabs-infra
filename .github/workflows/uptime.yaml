@@ -1,0 +1,72 @@
+name: Uptime VPS
+
+# Vigilancia externa de las apps del VPS: independiente del VPS y del PC de casa.
+# Avisa por ntfy (secret NTFY_TOPIC) al caer y al recuperarse.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Comprobar endpoints
+        id: check
+        run: |
+          fail=""
+          for u in https://edgarbarber.jcrlabs.net/ \
+                   https://edgarbarber.jcrlabs.net/api/v1/health \
+                   https://electroteca.jcrlabs.net/ \
+                   https://invent-back.jcrlabs.net/health \
+                   https://minio.jcrlabs.net/minio/health/live; do
+            ok=0
+            for i in 1 2 3; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$u" || true)
+              [ "$code" = 200 ] && { ok=1; break; }
+              sleep 10
+            done
+            [ $ok = 1 ] || fail="$fail\n$u ($code)"
+          done
+          echo "fail<<EOF" >> "$GITHUB_OUTPUT"; printf "%b\n" "$fail" >> "$GITHUB_OUTPUT"; echo "EOF" >> "$GITHUB_OUTPUT"
+
+      # El estado anterior se guarda en la caché de Actions para avisar solo en los cambios.
+      - name: Recuperar estado anterior
+        uses: actions/cache/restore@v4
+        with:
+          path: .uptime-state
+          key: uptime-state-${{ github.run_id }}
+          restore-keys: uptime-state-
+
+      - name: Avisar si cambia el estado
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          FAIL: ${{ steps.check.outputs.fail }}
+        run: |
+          now=$([ -n "$(echo "$FAIL" | tr -d '[:space:]')" ] && echo down || echo up)
+          prev=$(cat .uptime-state 2>/dev/null || echo up)
+          echo "estado: $prev -> $now"
+          echo "$now" > .uptime-state
+          [ "$now" = "$prev" ] && exit 0
+          if [ "$now" = down ]; then
+            curl -fsS -H "Title: CAIDA: apps del VPS" -H "Priority: urgent" -H "Tags: rotating_light" \
+              -d "$(printf 'No responden:%b' "$FAIL")" "https://ntfy.sh/$NTFY_TOPIC"
+          else
+            curl -fsS -H "Title: Recuperado: apps del VPS" -H "Priority: default" -H "Tags: white_check_mark" \
+              -d "Todas las apps responden otra vez." "https://ntfy.sh/$NTFY_TOPIC"
+          fi
+
+      - name: Guardar estado
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .uptime-state
+          key: uptime-state-${{ github.run_id }}
