@@ -38,16 +38,8 @@ edgarbarber.jcrlabs.net {
 	}
 }
 
-# Sesión demo sin contraseña y registro abierto dan rol viewer, que puede leer los contactos
-# (nombre, email, teléfono) de clientes reales. Cerrados hasta que el back restrinja esos datos.
-(inventory_blocked) {
-	@blocked path /api/v1/auth/demo /api/v1/auth/register
-	respond @blocked `{"error":"not found"}` 404
-}
-
 electroteca.jcrlabs.net {
 	import common
-	import inventory_blocked
 	reverse_proxy inventory-front:80 {
 		lb_try_duration 10s
 	}
@@ -55,7 +47,6 @@ electroteca.jcrlabs.net {
 
 invent-back.jcrlabs.net {
 	import common
-	import inventory_blocked
 	reverse_proxy inventory-back:8080 {
 		lb_try_duration 10s
 	}
