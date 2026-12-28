@@ -29,10 +29,7 @@ Host (Docker)
 ingress-nginx  ←  LoadBalancer k3d  (172.18.0.2–7:80/443)
     │
     ├── home.jcrlabs.net        → ns: home
-    ├── inventory.jcrlabs.net   → ns: inventory
-    ├── blog.jcrlabs.net        → ns: blog
-    ├── dashboard.jcrlabs.net   → ns: dashboard
-    ├── chat.jcrlabs.net        → ns: chat
+    ├── electroteca.jcrlabs.net → ns: inventory
     ├── edgarbarber.jcrlabs.net → ns: barber
     ├── grafana.jcrlabs.net     → ns: monitoring
     └── argocd.jcrlabs.net      → ns: argocd
