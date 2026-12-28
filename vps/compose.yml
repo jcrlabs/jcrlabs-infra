@@ -127,7 +127,8 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-    mem_limit: 256m
+    # 256m se quedaba corto (OOM con picos de carga)
+    mem_limit: 384m
     labels: [autoheal=true]
 
   inventory-back:
