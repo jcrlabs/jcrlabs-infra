@@ -18,10 +18,8 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: barber
+  # Servido desde el VPS (vps/). Sin auto-sync: los recursos del clúster quedan a 0 como respaldo hasta retirarlos.
   syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true

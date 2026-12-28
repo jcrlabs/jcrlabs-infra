@@ -1,0 +1,7 @@
+[Unit]
+Description=jcrlabs: vigilancia (disco, contenedores, backups, reinicio pendiente)
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/jcrlabs/bin/watch.sh

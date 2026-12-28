@@ -1,0 +1,9 @@
+[Unit]
+Description=jcrlabs: alinear el VPS con GitHub (tags de apps y config del stack)
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/jcrlabs/bin/reconcile.sh
+TimeoutStartSec=15min
