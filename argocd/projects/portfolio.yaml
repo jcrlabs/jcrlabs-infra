@@ -20,19 +20,9 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: inventory-test
       server: https://kubernetes.default.svc
-    - namespace: blog
-      server: https://kubernetes.default.svc
-    - namespace: blog-test
-      server: https://kubernetes.default.svc
-    - namespace: dashboard
-      server: https://kubernetes.default.svc
-    - namespace: dashboard-test
-      server: https://kubernetes.default.svc
     - namespace: portfolio
       server: https://kubernetes.default.svc
     - namespace: portfolio-test
-      server: https://kubernetes.default.svc
-    - namespace: compra
       server: https://kubernetes.default.svc
     - namespace: barber
       server: https://kubernetes.default.svc

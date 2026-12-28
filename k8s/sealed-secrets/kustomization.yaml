@@ -3,11 +3,8 @@ kind: Kustomization
 resources:
   # GHCR pull secrets — un SealedSecret por namespace
   - ghcr-pull-secret-portfolio.yaml
-  - ghcr-pull-secret-blog.yaml
   - ghcr-pull-secret-inventory.yaml
-  - ghcr-pull-secret-dashboard.yaml
   - ghcr-pull-secret-home.yaml
-  - ghcr-pull-secret-compra.yaml
   - ghcr-pull-secret-barber.yaml
   # App secrets
   - inventory-back-secrets.yaml
