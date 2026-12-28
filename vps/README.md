@@ -18,7 +18,7 @@ DNS directo (registros A sin proxy de Cloudflare) para que no les afecten los bl
 - **Despliegue**: el CD de cada app, tras publicar la imagen y actualizar `values-prod.yaml`, ejecuta `ssh root@VPS "<servicio> <tag>"` con una clave cuyo comando forzado es `bin/deploy-ssh` → `bin/deploy.sh` (health check y rollback automático).
 - **Reconcile** (cada minuto, `bin/reconcile.sh`): si `values-prod.yaml` de una app pide otro tag, lo despliega; si cambian `vps/compose.yml` o `vps/Caddyfile` en `main`, los valida y aplica.
 - **Backups** (cada hora, `bin/backup.sh`): dumps de Postgres + MinIO en `/var/backups/jcrlabs` (48 horarios + 30 diarios). El PC de casa los trae cada hora con `home/pull-backups.sh` (cron) a `~/jcrlabs/backups/vps`.
-- **Alertas** por ntfy: `bin/watch.sh` (disco, contenedores, backups, reinicio pendiente) y `.github/workflows/uptime.yaml` (vigilancia externa cada 5 min).
+- **Alertas** por ntfy: `bin/watch.sh` (disco, contenedores, backups, reinicio pendiente), y dos vigilantes externos cada 5 min: `.github/workflows/uptime.yaml` y `home/uptime-check.sh` (cron del PC de casa; topic en `~/.secrets/ntfy-topic`).
 - **autoheal** reinicia contenedores `unhealthy`; `restart: unless-stopped` cubre caídas y reinicios del VPS.
 
 ## Operación
