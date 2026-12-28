@@ -7,6 +7,11 @@
 (common) {
 	encode zstd gzip
 	header -Server
+	# Solo si la app no las pone ya (barber sí; inventory no).
+	header ?Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	header ?X-Content-Type-Options "nosniff"
+	header ?Referrer-Policy "strict-origin-when-cross-origin"
+	header ?Permissions-Policy "camera=(), microphone=(), geolocation=()"
 	# Sin Cloudflare delante: límite global por IP (las rutas de auth tienen su propio límite en el back).
 	rate_limit {
 		zone per_ip {
@@ -33,8 +38,16 @@ edgarbarber.jcrlabs.net {
 	}
 }
 
+# Sesión demo sin contraseña y registro abierto dan rol viewer, que puede leer los contactos
+# (nombre, email, teléfono) de clientes reales. Cerrados hasta que el back restrinja esos datos.
+(inventory_blocked) {
+	@blocked path /api/v1/auth/demo /api/v1/auth/register
+	respond @blocked `{"error":"not found"}` 404
+}
+
 electroteca.jcrlabs.net {
 	import common
+	import inventory_blocked
 	reverse_proxy inventory-front:80 {
 		lb_try_duration 10s
 	}
@@ -42,6 +55,7 @@ electroteca.jcrlabs.net {
 
 invent-back.jcrlabs.net {
 	import common
+	import inventory_blocked
 	reverse_proxy inventory-back:8080 {
 		lb_try_duration 10s
 	}
