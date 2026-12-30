@@ -13,6 +13,7 @@ resources:
   - applications/barber-front-prod.yaml
   - applications/fit-back-prod.yaml
   - applications/fit-front-prod.yaml
+  - applications/ia.yaml
   - applications/nextcloud-storage.yaml
   - applications/nextcloud.yaml
   - applications/sealed-secrets.yaml
