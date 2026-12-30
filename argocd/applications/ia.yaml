@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ia
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: portfolio
+  source:
+    repoURL: https://github.com/jcrlabs/jcrlabs-infra.git
+    targetRevision: HEAD
+    path: k8s/apps/ia
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ia
+  # Open WebUI (ia.jcrlabs.net). Explícita: el generador `k8s/apps/*/` del ApplicationSet no casa con ningún directorio.
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 5m
