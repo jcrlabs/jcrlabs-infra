@@ -28,6 +28,8 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: fit
       server: https://kubernetes.default.svc
+    - namespace: ia
+      server: https://kubernetes.default.svc
     - namespace: nextcloud
       server: https://kubernetes.default.svc
   clusterResourceWhitelist:
