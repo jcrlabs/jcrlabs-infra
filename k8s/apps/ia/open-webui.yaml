@@ -65,6 +65,8 @@ spec:
             - {name: ENABLE_API_KEYS, value: "false"}
             - {name: WEBUI_SESSION_COOKIE_SECURE, value: "true"}
             - {name: WEBUI_AUTH_COOKIE_SECURE, value: "true"}
+            # Solo el propio dominio puede leer la API con la sesión del usuario (por defecto es "*").
+            - {name: CORS_ALLOW_ORIGIN, value: "https://ia.jcrlabs.net"}
             # Sin descargas de modelos de Hugging Face ni telemetría.
             - {name: OFFLINE_MODE, value: "true"}
             - {name: HF_HUB_OFFLINE, value: "1"}
