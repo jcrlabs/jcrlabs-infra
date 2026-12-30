@@ -56,7 +56,9 @@ spec:
             - {name: DEFAULT_MODELS, value: "qwen3.5:4b"}
             - {name: ENABLE_SIGNUP, value: "false"}
             - {name: DEFAULT_USER_ROLE, value: "pending"}
-            - {name: ENABLE_OPENAI_API, value: "false"}
+            # Groq (gratis, API compatible con OpenAI): modelos grandes y rápidos junto al local. La clave va en el SealedSecret.
+            - {name: ENABLE_OPENAI_API, value: "true"}
+            - {name: OPENAI_API_BASE_URL, value: "https://api.groq.com/openai/v1"}
             - {name: ENABLE_WEB_SEARCH, value: "false"}
             - {name: ENABLE_COMMUNITY_SHARING, value: "false"}
             - {name: ENABLE_API_KEYS, value: "false"}
