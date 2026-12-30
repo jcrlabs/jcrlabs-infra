@@ -1,5 +1,5 @@
 # Open WebUI: chat con la IA local (el Ollama de fit) en ia.jcrlabs.net.
-# Sin registro público: la única cuenta es el admin creado desde el SealedSecret `open-webui`.
+# Registro con aprobación del admin (creado desde el SealedSecret `open-webui`).
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -54,7 +54,8 @@ spec:
             - {name: WEBUI_NAME, value: "jcrlabs IA"}
             - {name: OLLAMA_BASE_URL, value: "http://fit-ollama.fit.svc.cluster.local:11434"}
             - {name: DEFAULT_MODELS, value: "qwen3.5:4b"}
-            - {name: ENABLE_SIGNUP, value: "false"}
+            # Registro abierto con aprobación: las cuentas nuevas quedan "pending" hasta que el admin las active.
+            - {name: ENABLE_SIGNUP, value: "true"}
             - {name: DEFAULT_USER_ROLE, value: "pending"}
             # Groq (gratis, API compatible con OpenAI): modelos grandes y rápidos junto al local. La clave va en el SealedSecret.
             - {name: ENABLE_OPENAI_API, value: "true"}
